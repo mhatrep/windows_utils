@@ -1,0 +1,68 @@
+@echo off
+setlocal enabledelayedexpansion
+
+:: Usage: openlink <search terms>
+set "search=%*"
+if not defined search (
+  echo Usage: openlink ^<search terms^>
+  exit /b 1
+)
+
+set "file=%~dp0bookmarks.txt"
+if not exist "%file%" (
+  echo bookmarks.txt not found in "%~dp0"
+  exit /b 1
+)
+
+:: Collect matches
+set count=0
+for /f "delims=" %%L in ('findstr /i /c:"%search%" "%file%"') do (
+  set /a count+=1
+  set "line=%%L"
+
+  :: Get last token = URL (with or without quotes)
+  set "url="
+  for %%U in (!line!) do set "url=%%~U"
+
+  :: Save match text and URL
+  set "match!count!=!line!"
+  set "url!count!=!url!"
+)
+
+if %count%==0 (
+  echo No matches found for "%search%"
+  exit /b 0
+)
+
+if %count%==1 (
+  start "" "!url1!"
+  exit /b 0
+)
+
+:: Multiple matches → show menu
+echo Multiple matches found:
+for /l %%i in (1,1,%count%) do echo %%i. !match%%i!
+
+set /p choice=Enter number to open ^(blank = ALL^): 
+if not defined choice (
+  for /l %%i in (1,1,%count%) do start "" "!url%%i!"
+  exit /b 0
+)
+
+:: Validate numeric input
+for /f "delims=0123456789" %%X in ("%choice%") do set "nonDigit=%%X"
+if defined nonDigit (
+  echo Invalid choice.
+  exit /b 1
+)
+if %choice% lss 1 (
+  echo Invalid choice.
+  exit /b 1
+)
+if %choice% gtr %count% (
+  echo Invalid choice.
+  exit /b 1
+)
+
+start "" "!url%choice%!"
+exit /b 0

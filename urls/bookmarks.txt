@@ -1,0 +1,7 @@
+Google https://www.google.com
+YouTube https://www.youtube.com
+OpenAI https://chat.openai.com
+Google News https://news.google.com
+Google Maps https://maps.google.com
+Google Docs "https://docs.google.com/document/d/12345 My File"
+My File https://example.com/file%20name.pdf
